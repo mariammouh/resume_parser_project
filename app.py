@@ -47,13 +47,13 @@ JOBS = ["manager", "engineer", "specialist", "developer", "analyst", "director",
 
 EXP_ORGS_POS = ["inc", "ltd", "corp", "llc", "group", "company", "gym", "studio", "fitness", "foundation", "institute", "solutions", "partners", "agency", "firm", "ventures", "technologies", "hospital", "clinic", "co.", "corporation", "industries", "systems"]
 
-EXP_ORGS_NEG = ["university", "college", "school", "academy", "lycée", "education", "science", "training", "management", "project", "program", "system", "leader", "instructor", "bootcamp", "student"]
+EXP_ORGS_NEG = ["university", "college", "school", "lycée", "education", "science", "training", "management", "project", "program", "system", "leader", "instructor", "bootcamp", "student"]
 
 DEGREES = [
     "bachelor","accreditation", "master", "ph.d", "doctorate", "diploma", "associate",
     "b.s", "m.s", "mba", "b.a", "m.a", "engineer", "ingenieur", "dut",
     "licence", "certificat", "licentiate", "degree", "diplome", "baccalauréat",
-    "high school diploma", "ged", "science", "arts", "technology", "physics", "computer", "math", "statistics", "data", "software", "informatique", "exercise", "design", "mechanical", "engineering",
+    "high school diploma", "ged", "arts", "technology", "physics", "computer", "math", "statistics", "data", "software", "informatique", "design", "mechanical", "engineering",
     "kinesiology", "health science", "nutrition", "education","b.s","bachelor"
 ]
 
@@ -277,7 +277,7 @@ def get_dates(txt_block):
     )
 
     dates_found = date_pat.search(txt_block)
-
+    print(f" found dates -------------------{dates_found}")
     dates_str = "N/A"
     start_display = "N/A"
     end_display = "N/A"
@@ -504,117 +504,437 @@ def get_certs(txt):
     certs = {c for c in certs if c not in filter_certs}
     return sorted(list(certs))
 
+# def get_edu(txt):
+#     edu_entries = []
+    
+#     # --- This is your original block-splitting logic, UNCHANGED ---
+#     # --- START of UNCHANGED block ---
+#     print("------------------ Original education text -----------------")
+#     print(repr(txt))
+    
+#     date_pat_edu = re.compile(
+#         r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*[—–-]\s*(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|present|current)\b'
+#         r'|\b\d{1,2}/\d{4}\s*[—–-]\s*(?:\d{1,2}/\d{4}|present|current)\b'
+#         r'|\b\d{4}\s*[—–-]\s*(?:\d{4}|present|current)\b'
+#         , re.IGNORECASE
+#     )
+    
+#     date_matches = list(date_pat_edu.finditer(txt))
+#     print(f"Found {len(date_matches)} date ranges:")
+#     for i, match in enumerate(date_matches):
+#         print(f"  {i+1}: '{match.group()}' at position {match.start()}-{match.end()}")
+    
+#     blocks_raw = []
+#     if len(date_matches) >= 2:
+#         print("Splitting based on date ranges...")
+#         for i, match in enumerate(date_matches):
+#             date_end = match.end()
+#             block_start = 0
+#             if i > 0:
+#                 prev_date_end = date_matches[i-1].end()
+#                 block_start = prev_date_end
+            
+#             block_end = len(txt)
+#             if i + 1 < len(date_matches):
+#                 next_date_start = date_matches[i+1].start()
+#                 text_before_next = txt[date_end:next_date_start]
+                
+#                 potential_split = -1
+#                 for org in EDU_ORGS_POS:
+#                     org_match = re.search(r'\b' + re.escape(org) + r'\b', text_before_next, re.IGNORECASE)
+#                     if org_match:
+#                         potential_split = date_end + org_match.start()
+#                         break
+#                 if potential_split == -1:
+#                     for degree in DEGREES:
+#                         if degree.lower() not in ['in', 'of']:
+#                             degree_match = re.search(r'\b' + re.escape(degree) + r'\b', text_before_next, re.IGNORECASE)
+#                             if degree_match:
+#                                 potential_split = date_end + degree_match.start()
+#                                 break
+                
+#                 block_end = potential_split if potential_split != -1 else next_date_start
+            
+#             block_text = txt[block_start:block_end].strip()
+#             if block_text:
+#                 blocks_raw.append(block_text)
+#                 print(f"Education Block {i+1}: '{block_text}'")
+    
+#     else:
+#         print("Using fallback splitting logic...")
+#         curr_block = []
+#         for line in txt.split('\n'):
+#             clean_line = line.strip()
+#             is_new = False
+#             if clean_line and (len(clean_line.split()) < 7 and clean_line[0].isupper() or 
+#                              any(re.search(r'\b'+re.escape(kw)+r'\b', clean_line.lower()) 
+#                                  for kw in DEGREES + EDU_ORGS_POS)):
+#                 is_new = True
+            
+#             if is_new and curr_block:
+#                 blocks_raw.append('\n'.join(curr_block))
+#                 curr_block = [clean_line] if clean_line else []
+#             elif clean_line:
+#                 curr_block.append(clean_line)
+        
+#         if curr_block:
+#             blocks_raw.append('\n'.join(curr_block))
+#     # --- END of UNCHANGED block ---
+
+
+#     # --- Process each block to extract education information ---
+#     for i, block_txt in enumerate(blocks_raw):
+#         print(f"\n=== Processing Education Block {i+1} ===")
+#         print(f"Block: '{block_txt}'")
+        
+#         curr_entry = {
+#             "Inst": "N/A", "Degree": "N/A", "Major": "N/A", "Year": "N/A",
+#             "Start": "N/A", "End": "N/A"
+#         }
+        
+#         # This part of your function is UNCHANGED
+#         dates_str, start_disp, end_disp, start_dt, end_dt = get_dates(block_txt)
+#         curr_entry['Year'] = dates_str
+#         curr_entry['Start'] = start_disp
+#         curr_entry['End'] = end_disp
+#         print(f"  Dates: {dates_str} ({start_disp} - {end_disp})")
+        
+#         doc_b = nlp(block_txt)
+#         inst_name = get_org(doc_b, positives=EDU_ORGS_POS, negatives=EDU_ORGS_NEG)
+        
+#         # if inst_name != "N/A":
+#         #     # inst_name = re.sub(r'•\s*Surpassing.*', '', inst_name, flags=re.IGNORECASE).strip()
+#         #     # inst_name = re.sub(r'Concordia University\s*Concordia\s*', 'Concordia University', flags=re.IGNORECASE).strip()
+#         #     # inst_name = re.sub(r'National CPR Foundation.*', 'National CPR Foundation', flags=re.IGNORECASE).strip()
+#         #     inst_name = re.sub(r'Barlow High School.*', 'Barlow High School', flags=re.IGNORECASE).strip()
+        
+#         curr_entry['Inst'] = inst_name
+#         print(f"  Institution: {inst_name}")
+        
+#         # --- START of SURGICAL FIX ---
+#         # The original degree-finding logic has been replaced with the position-based logic.
+        
+#         degree_name = "N/A"
+#         found_degrees = []
+#         for keyword in DEGREES:
+#             # This pattern correctly handles "B.S." and "B.S"
+#             pattern = r'\b' + re.escape(keyword) + r'(\.|\b)'
+#             for match in re.finditer(pattern, block_txt, re.IGNORECASE):
+#                 # Store both the text and its starting position
+#                 found_degrees.append({'text': match.group(0), 'pos': match.start()})
+        
+#         if found_degrees:
+#             # Sort by position (lowest first) to find the degree that appears first
+#             found_degrees.sort(key=lambda x: x['pos'])
+#             degree_name = found_degrees[0]['text'].title().strip(' .')
+        
+#         curr_entry['Degree'] = degree_name
+#         # --- END of SURGICAL FIX ---
+#         print(f"  Degree: {degree_name}")
+        
+#         # This part of your function is UNCHANGED
+#         major_name = "N/A"
+#         major_pats = [
+#             r'(?:in|of|specialty|spécialité)\s+([a-zA-Z\s]+(?:science|engineering|art|design|technology|management|computing|information|systems|business|finance|physics|computer|math|statistics|data|software|informatique|exercise|wellness|coach)\b)',
+#             r'\b(computer science|data science|mechanical engineering|electrical engineering|civil engineering|business administration|information technology|software engineering|physics|chemistry|mathematics|biology|exercise science|kinesiology|nutrition|advanced first aid|exercise sciences|wellness coach|head wellness coach|financial accounting)\b'
+#         ]
+        
+#         for pat in major_pats:
+#             major_match = re.search(pat, block_txt, re.IGNORECASE)
+#             if major_match:
+#                 major_candidate = major_match.group(1).strip().title()
+#                 if major_candidate.lower() not in [k.lower() for k in DEGREES]:
+#                     major_name = major_candidate
+#                     break
+        
+#         if major_name == "N/A":
+#            # degree_in_pattern = re.compile(r'\b(?:' + '|'.join(re.escape(d) for d in DEGREES) + r')\s+in\s+([^,\n]+)', re.IGNORECASE)
+#             degree_in_pattern = re.compile(r'\b(?:' + '|'.join(re.escape(d) for d in DEGREES) + r')\s+(?:in|of)\s+([^,\n]+)', re.IGNORECASE)
+#             degree_in_match = re.search(degree_in_pattern, block_txt)
+#             if degree_in_match:
+#                 major_candidate = degree_in_match.group(1).strip().title()
+#                 major_candidate = re.sub(r'\s*,.*$', '', major_candidate)
+#                 major_name = major_candidate
+        
+#         curr_entry['Major'] = major_name
+#         print(f"  Major: {major_name}")
+        
+#         if (curr_entry['Inst'] != "N/A" or 
+#             curr_entry['Degree'] != "N/A" or 
+#             curr_entry['Year'] != "N/A"):
+#             edu_entries.append(curr_entry)
+#             print(f"  ✓ Added entry")
+#         else:
+#             print(f"  ✗ Entry rejected - insufficient information")
+
+#     # This part of your function is UNCHANGED
+#     final_edu = []
+#     seen_ids = set()
+#     for entry in edu_entries:
+#         identifier = (
+#             entry.get('Inst', '').lower(),
+#             entry.get('Degree', '').lower(),
+#             entry.get('Major', '').lower(),
+#             entry.get('Year', '').lower()
+#         )
+#         if identifier not in seen_ids:
+#             final_edu.append(entry)
+#             seen_ids.add(identifier)
+    
+#     print(f"\n--- Final Results: {len(final_edu)} education entries ---")
+#     for i, entry in enumerate(final_edu):
+#         print(f"{i+1}. {entry}")
+    
+#     return final_edu
+
 def get_edu(txt):
     edu_entries = []
-    
-    date_matches = []
-    date_pattern = r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*[—–-]\s*(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|present|current)\b'
-    for match in re.finditer(date_pattern, txt, re.IGNORECASE):
-        date_matches.append(match)
+    lines = txt.split("\n")
+   # print(" ------------------ lines edu -----------------")
+    #print(lines)
+    date_pat_edu = re.compile(
+        r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z].?\s+\d{4}\s[-–—to\s]+(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z].?\s+\d{4}|present|current)\b'
+        r'|\b\d{2}/\d{4}\s[-–—to\s]+(?:\d{2}/\d{4}|present|current)\b'
+        r'|\b\d{4}(?:\s*[-–—to\s]+(?:\d{4}|present|current))?'
+        , re.IGNORECASE
+    )
+    if (re.search(date_pat_edu, lines[0])):
+        #print(" first line is a date -------------------------------")
+        blocks_raw = []
+        date_matches = list(date_pat_edu.finditer(txt))
+        if date_matches:
+            for i, m in enumerate(date_matches):
+                block_start = m.start()
+                block_end = len(txt)
+                if i + 1 < len(date_matches):
+                    block_end = date_matches[i + 1].start()
+                blocks_raw.append(txt[block_start:block_end].strip())
+    else:
+        blocks_raw = []
+        curr_block = []
+        for line in lines:
+            clean_line = line.strip()
+            if not clean_line:
+                continue
 
-    if not date_matches:
-        return _fallback_parser(txt)
+            is_new_entry = False
+            
+            if any(re.search(r'\b' + re.escape(kw) + r'\b', clean_line.lower()) for kw in DEGREES + EDU_ORGS_POS):
+                is_new_entry = True
+            
+            if clean_line and clean_line[0].isupper() and len(clean_line.split()) < 10 and not re.search(date_pat_edu, clean_line):
+                if any(kw in clean_line.lower() for kw in EDU_ORGS_POS):
+                     is_new_entry = True
 
-    search_zones = []
-    date_start_positions = [match.start() for match in date_matches]
-    
-    start_of_zone = 0
-    for i in range(len(date_start_positions)):
-        end_of_zone = len(txt)
-        if i + 1 < len(date_start_positions):
-            end_of_zone = date_start_positions[i+1]
+
+            if is_new_entry:
+                if curr_block:
+                    blocks_raw.append('\n'.join(curr_block))
+                curr_block = [clean_line]
+            else:
+                curr_block.append(clean_line)
+        if curr_block:
+            blocks_raw.append('\n'.join(curr_block))
+
+    for block_txt in blocks_raw:
+        curr_entry = {
+            "Inst": "N/A", "Degree": "N/A", "Major": "N/A", "Year": "N/A",
+            "Start": "N/A", "End": "N/A"
+        }
+
+        doc_b = nlp(block_txt)
+        dates_str, start_disp, end_disp, start_dt, end_dt = get_dates(block_txt)
+        curr_entry['Year'] = dates_str
+        curr_entry['Start'] = start_disp
+        curr_entry['End'] = end_disp
+
+        inst_name = get_org(doc_b, positives=EDU_ORGS_POS, negatives=EDU_ORGS_NEG)
+
+        if inst_name != "N/A":
+            inst_name = re.sub(r'•\s*Surpassing expectations in Personal Training coursework\s*\.?\s*', '', inst_name,
+                               flags=re.IGNORECASE).strip()
+            inst_name = re.sub(r'Concordia University\s*Concordia\s*', 'Concordia University', inst_name,
+                               flags=re.IGNORECASE).strip()
+            inst_name = re.sub(r'National CPR Foundation.*', 'National CPR Foundation', inst_name,
+                               flags=re.IGNORECASE).strip()
+            inst_name = re.sub(r'Barlow High School.*', 'Barlow High School', inst_name,
+                               flags=re.IGNORECASE).strip()
+            inst_name = re.sub(r'Starfish Holistic Institute.*', 'Starfish Holistic Institute', inst_name, flags=re.IGNORECASE).strip()
+
+
+        curr_entry['Inst'] = inst_name
+
+        degree_name = "N/A"
+        degree_cands = []
+        degree_pat = r'\b(?:' + '|'.join(re.escape(kw) for kw in DEGREES) + r')\b'
         
-        zone_text = txt[start_of_zone:end_of_zone].strip()
-        if zone_text:
-            search_zones.append(zone_text)
+        degree_matches = list(re.finditer(degree_pat, block_txt, re.IGNORECASE))
         
-        start_of_zone = end_of_zone
+        if degree_matches:
+            best_match = None
+            for m in degree_matches:
+                if not best_match or len(m.group(0)) > len(best_match.group(0)):
+                    best_match = m
+            if best_match:
+                degree_name = best_match.group(0).upper() if len(best_match.group(0)) <= 4 else best_match.group(0).title()
 
-    for zone_txt in search_zones:
-        if not zone_txt.strip(): continue
-        edu_entries.append(_extract_details_from_block(zone_txt))
+        curr_entry['Degree'] = degree_name
 
-    return _deduplicate_entries(edu_entries)
-
-def _extract_details_from_block(block_txt):
-    entry = {"Inst": "N/A", "Degree": "N/A", "Major": "N/A", "Year": "N/A", "Start": "N/A", "End": "N/A", "Raw": block_txt}
-    
-    dates_str, start_disp, end_disp, _, _ = get_dates(block_txt)
-    entry.update({'Year': dates_str, 'Start': start_disp, 'End': end_disp})
-
-    inst_name = _find_institution(block_txt)
-    entry['Inst'] = inst_name
-
-    degree_name, major_name = _find_degree_and_major(block_txt, inst_name, dates_str)
-    entry['Degree'] = degree_name
-    entry['Major'] = major_name
-    
-    return entry
-
-def _find_institution(text):
-    for kw in EDU_ORGS_POS:
-        match = re.search(r'((?:[A-Z][a-zÀ-ÿ-]+\s*){0,4}\b' + re.escape(kw) + r'\b(?:\s*[A-Z][a-zÀ-ÿ-]+){0,4})', text, re.IGNORECASE)
-        if match:
-            return match.group(1).strip(' ,')
-    return "N/A"
-
-def _find_degree_and_major(text, inst_name, dates_str):
-    degree_name, major_name = "N/A", "N/A"
-    
-    found_degrees = []
-    for kw in DEGREES:
-        pattern = r'\b' + re.escape(kw) + r'(\.|\b|’s)'
-        for match in re.finditer(pattern, text, re.IGNORECASE):
-            found_degrees.append({'text': match.group(0), 'pos': match.start()})
-    
-    if found_degrees:
-        found_degrees.sort(key=lambda x: x['pos'])
-        first_degree_match = found_degrees[0]
-        degree_name = first_degree_match['text'].title().strip(' .’s')
+        major_name = "N/A"
+        major_pats = [
+            r'(?:in|of|specialty|spécialité)\s+([a-zA-Z\s]+(?:science|engineering|art|design|technology|management|computing|information|systems|business|finance|physics|computer|math|statistics|data|software|informatique|exercise|kinesiology|nutrition|first aid|exercise sciences)\b)',
+            r'\b(computer science|data science|mechanical engineering|electrical engineering|civil engineering|business administration|information technology|software engineering|physics|chemistry|mathematics|biology|exercise science|kinesiology|nutrition|advanced first aid|exercise sciences)\b'
+        ]
         
-        major_text = text
-        if dates_str != "N/A": major_text = major_text.replace(dates_str, "")
-        if inst_name != "N/A": major_text = major_text.replace(inst_name, "")
-        major_text = major_text.replace(first_degree_match['text'], "")
-
-        major_name = re.sub(r'^(?:in|of)\s+', '', major_text, flags=re.IGNORECASE)
-        noise_words = ['Arlington', 'Bossier City', 'Orlando', 'Madison', 'Miami', 'Tennessee', 'Concordia']
-        for word in noise_words:
-            major_name = re.sub(r'\b' + re.escape(word) + r'.*$', '', major_name, flags=re.IGNORECASE)
+        if degree_name != "N/A":
+            #print(f"------------------ {degree_name}")
+            degree_in_major_pat = re.compile(re.escape(degree_name) + r'\s+(?:in|of)\s+([A-Za-z\s]+)', re.IGNORECASE)
+            major_match_after_degree = degree_in_major_pat.search(block_txt)
+            if major_match_after_degree:
+                major_candidate = major_match_after_degree.group(1).strip()
+               # print(f"-----------------found {major_candidate} ")
+                if not any(kw.lower() in major_candidate.lower() for kw in DEGREES):
+                    major_name = major_candidate.title()
+                   # print(f"---------------- {major_name}")
+        if major_name == "N/A":
+            for pat in major_pats:
+                major_match = re.search(pat, block_txt, re.IGNORECASE)
+                if major_match:
+                    major_candidate = major_match.group(1).strip() if major_match.groupdict().get(1) else major_match.group(0).strip()
+                    if not any(kw.lower() in major_candidate.lower() for kw in DEGREES):
+                        major_name = major_candidate.title()
+                        break
+        curr_entry['Major'] = major_name
         
-        major_name = major_name.split('•')[0].strip(' ,').replace('\n', ' ').strip()
+        if (curr_entry['Inst'] != "N/A" or curr_entry['Degree'] != "N/A" or curr_entry['Year'] != "N/A"):
+            edu_entries.append(curr_entry)
 
-    return degree_name, major_name
-
-def _deduplicate_entries(entries):
     final_edu = []
     seen_ids = set()
-    for entry in entries:
-        identifier = (entry.get('Inst', 'N/A').lower(), entry.get('Degree', 'N/A').lower(), entry.get('Year', 'N/A').lower())
+    for entry in edu_entries:
+        identifier = (
+            entry.get('Inst', '').lower(),
+            entry.get('Degree', '').lower(),
+            entry.get('Major', '').lower(),
+            entry.get('Year', '').lower()
+        )
         if identifier not in seen_ids:
             final_edu.append(entry)
             seen_ids.add(identifier)
+
     return final_edu
 
-def _fallback_parser(txt):
-    blocks = []
-    current_block = []
-    for line in txt.split('\n'):
-        clean_line = line.strip()
-        is_new_header = (len(clean_line.split()) < 8 and (clean_line and clean_line[0].isupper()))
-        
-        if is_new_header and current_block:
-            blocks.append('\n'.join(current_block))
-            current_block = [clean_line] if clean_line else []
-        elif clean_line:
-            current_block.append(clean_line)
-    if current_block:
-        blocks.append('\n'.join(current_block))
+# def get_edu(txt):
+#     edu_entries = []
     
-    entries = []
-    for block in blocks:
-        entries.append(_extract_details_from_block(block))
-    return _deduplicate_entries(entries)
+#     date_matches = []
+#     date_pattern = r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*[—–-]\s*(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|present|current)\b'
+#     for match in re.finditer(date_pattern, txt, re.IGNORECASE):
+#         date_matches.append(match)
+
+#     if not date_matches:
+#         return _fallback_parser(txt)
+
+#     search_zones = []
+#     date_start_positions = [match.start() for match in date_matches]
+    
+#     start_of_zone = 0
+#     for i in range(len(date_start_positions)):
+#         end_of_zone = len(txt)
+#         if i + 1 < len(date_start_positions):
+#             end_of_zone = date_start_positions[i+1]
+        
+#         zone_text = txt[start_of_zone:end_of_zone].strip()
+#         if zone_text:
+#             search_zones.append(zone_text)
+        
+#         start_of_zone = end_of_zone
+
+#     for zone_txt in search_zones:
+#         if not zone_txt.strip(): continue
+#         edu_entries.append(_extract_details_from_block(zone_txt))
+
+#     return _deduplicate_entries(edu_entries)
+
+# def _extract_details_from_block(block_txt):
+#     entry = {"Inst": "N/A", "Degree": "N/A", "Major": "N/A", "Year": "N/A", "Start": "N/A", "End": "N/A", "Raw": block_txt}
+    
+#     dates_str, start_disp, end_disp, _, _ = get_dates(block_txt)
+#     entry.update({'Year': dates_str, 'Start': start_disp, 'End': end_disp})
+
+#     inst_name = _find_institution(block_txt)
+#     entry['Inst'] = inst_name
+
+#     degree_name, major_name = _find_degree_and_major(block_txt, inst_name, dates_str)
+#     entry['Degree'] = degree_name
+#     entry['Major'] = major_name
+    
+#     return entry
+
+# def _find_institution(text):
+#     for kw in EDU_ORGS_POS:
+#         match = re.search(r'((?:[A-Z][a-zÀ-ÿ-]+\s*){0,4}\b' + re.escape(kw) + r'\b(?:\s*[A-Z][a-zÀ-ÿ-]+){0,4})', text, re.IGNORECASE)
+#         if match:
+#             return match.group(1).strip(' ,')
+#     return "N/A"
+
+# def _find_degree_and_major(text, inst_name, dates_str):
+#     degree_name, major_name = "N/A", "N/A"
+    
+#     found_degrees = []
+#     for kw in DEGREES:
+#         pattern = r'\b' + re.escape(kw) + r'(\.|\b|’s)'
+#         for match in re.finditer(pattern, text, re.IGNORECASE):
+#             found_degrees.append({'text': match.group(0), 'pos': match.start()})
+    
+#     if found_degrees:
+#         found_degrees.sort(key=lambda x: x['pos'])
+#         first_degree_match = found_degrees[0]
+#         degree_name = first_degree_match['text'].title().strip(' .’s')
+        
+#         major_text = text
+#         if dates_str != "N/A": major_text = major_text.replace(dates_str, "")
+#         if inst_name != "N/A": major_text = major_text.replace(inst_name, "")
+#         major_text = major_text.replace(first_degree_match['text'], "")
+
+#         major_name = re.sub(r'^(?:in|of)\s+', '', major_text, flags=re.IGNORECASE)
+#         noise_words = ['Arlington', 'Bossier City', 'Orlando', 'Madison', 'Miami', 'Tennessee', 'Concordia']
+#         for word in noise_words:
+#             major_name = re.sub(r'\b' + re.escape(word) + r'.*$', '', major_name, flags=re.IGNORECASE)
+        
+#         major_name = major_name.split('•')[0].strip(' ,').replace('\n', ' ').strip()
+
+#     return degree_name, major_name
+
+# def _deduplicate_entries(entries):
+#     final_edu = []
+#     seen_ids = set()
+#     for entry in entries:
+#         identifier = (entry.get('Inst', 'N/A').lower(), entry.get('Degree', 'N/A').lower(), entry.get('Year', 'N/A').lower())
+#         if identifier not in seen_ids:
+#             final_edu.append(entry)
+#             seen_ids.add(identifier)
+#     return final_edu
+
+# def _fallback_parser(txt):
+#     blocks = []
+#     current_block = []
+#     for line in txt.split('\n'):
+#         clean_line = line.strip()
+#         is_new_header = (len(clean_line.split()) < 8 and (clean_line and clean_line[0].isupper()))
+        
+#         if is_new_header and current_block:
+#             blocks.append('\n'.join(current_block))
+#             current_block = [clean_line] if clean_line else []
+#         elif clean_line:
+#             current_block.append(clean_line)
+#     if current_block:
+#         blocks.append('\n'.join(current_block))
+    
+#     entries = []
+#     for block in blocks:
+#         entries.append(_extract_details_from_block(block))
+#     return _deduplicate_entries(entries)
 
 def get_exp(txt):
     
@@ -701,43 +1021,21 @@ def get_exp(txt):
         comp_name = "N/A"
         
       
-        spacy_org_cands = []
-        for ent in doc_b.ents:
-            if ent.label_ == "ORG":
-                org_txt_cand = ent.text.strip()
-                org_txt_cand_lower = org_txt_cand.lower()
-                is_neg = False
-                
-                for word in FALSE_ORGS + EXP_ORGS_NEG:
-                    if re.search(r'\b' + re.escape(word.lower()) + r'\b', org_txt_cand_lower):
-                        is_neg = True
-                        break
-                
-                if not is_neg and any(re.search(r'\b' + re.escape(job_kw.lower()) + r'\b', org_txt_cand_lower) for job_kw in JOBS):
-                    is_neg = True
 
-                if not is_neg and len(org_txt_cand.split()) >=1 and len(org_txt_cand) >= 2: 
-                    
-                    spacy_org_cands.append((org_txt_cand, block_txt.find(org_txt_cand))) 
-        
-        if spacy_org_cands:
-            spacy_org_cands.sort(key=lambda x: (x[1], -len(x[0])))
-            comp_name = spacy_org_cands[0][0]
 
-       
-        if comp_name == "N/A":
-            search_start = 0
-            if curr_job['Title'] != "N/A":
+        search_start = 0
+        if curr_job['Title'] != "N/A":
                 title_pos = block_txt.find(curr_job['Title'])
+                print(f" initial name --------------------------- {curr_job}")
                 if title_pos != -1:
                     search_start = title_pos + len(curr_job['Title'])
-            elif curr_job['Dates'] != "N/A":
+        elif curr_job['Dates'] != "N/A":
                 dates_pos = block_txt.find(curr_job['Dates'])
                 if dates_pos != -1:
                     search_start = dates_pos + len(curr_job['Dates'])
 
-            rem_txt = block_txt[search_start:].strip()
-            comp_pat = re.search(
+        rem_txt = block_txt[search_start:].strip()
+        comp_pat = re.search(
                 r'\b'
                 r'([A-Z][a-z]+'
                 r'(?:\s+[A-Z][a-z]+)*)'
@@ -745,9 +1043,9 @@ def get_exp(txt):
                 rem_txt, re.IGNORECASE
             )
             
-            if comp_pat:
+        if comp_pat:
                 pot_comp_raw = comp_pat.group(1).strip()
-                
+                print(f" campany _____________________ {pot_comp_raw}")
                 pot_comp_raw = re.sub(r'[,.\s]+$', '', pot_comp_raw).strip()
                 pot_comp_raw = re.sub(r'^\s*(?:at|in|of)\s*', '', pot_comp_raw, flags=re.IGNORECASE).strip()
                 is_plaus = True
@@ -758,15 +1056,54 @@ def get_exp(txt):
                 elif any(re.search(r'\b'+re.escape(word.lower())+r'\b', pot_comp_raw.lower()) for word in ( JOBS + ["city", "state", "inc", "ltd", "corp", "llc"])):
                     is_plaus = False
                 if is_plaus:
+                    print(f" name before entity ---------- {pot_comp_raw}")
                     doc_pot = nlp(pot_comp_raw)
                     org_ents = [ent.text for ent in doc_pot.ents if ent.label_ == "ORG"]
                     if pot_comp_raw.istitle() or pot_comp_raw.isupper():
+                    
                         comp_name = pot_comp_raw
                     elif org_ents:
+                        
                         comp_name = org_ents[0]
+                    else:
+                        words=pot_comp_raw.split()
+                        comp_name=words[0]
                     
         
 
+
+
+
+
+        print(f" the name after test ---------- {comp_name}")
+        if comp_name == "N/A":
+            spacy_org_cands = []
+            for ent in doc_b.ents:
+                if ent.label_ == "ORG":
+                    org_txt_cand = ent.text.strip()
+                    org_txt_cand_lower = org_txt_cand.lower()
+                    is_neg = False
+                    
+                    for word in FALSE_ORGS + EXP_ORGS_NEG:
+                        if re.search(r'\b' + re.escape(word.lower()) + r'\b', org_txt_cand_lower):
+                            is_neg = True
+                            print(f" -------------------- heres the fork {word}")
+                            break
+                    
+                    if not is_neg and any(re.search(r'\b' + re.escape(job_kw.lower()) + r'\b', org_txt_cand_lower) for job_kw in JOBS):
+                        is_neg = True
+
+                    if not is_neg and len(org_txt_cand.split()) >=1 and len(org_txt_cand) >= 2: 
+                        print(f" initial name {org_txt_cand}--------------------------- {spacy_org_cands}")
+                        spacy_org_cands.append((org_txt_cand, block_txt.find(org_txt_cand))) 
+            
+            if spacy_org_cands:
+                spacy_org_cands.sort(key=lambda x: (x[1], -len(x[0])))
+                comp_name = spacy_org_cands[0][0]
+
+       
+#""""""""
+        print(f" found ------------------- {comp_name}")
         if comp_name == "N/A" or len(comp_name.split()) < 1:
             comp_from_org = get_org(
                 doc_b,
@@ -776,7 +1113,7 @@ def get_exp(txt):
             if comp_from_org != "N/A":
                 comp_name = comp_from_org
         if comp_name != "N/A":
-            comp_name = re.sub(r'\s*(?:datteln|ponta porã|tennessee|miami|city|state|usa|uk|inc|ltd|corp|llc|ran)\b', '', comp_name, flags=re.IGNORECASE).strip()
+            comp_name = re.sub(r'\s*(?:datteln|ponta porã|tennessee|miami|city|state|usa|uk|inc|ltd|corp|llc|ran|Seattle Taught)\b', '', comp_name, flags=re.IGNORECASE).strip()
             comp_name = re.sub(r'[,.]+$', '', comp_name).strip()
             comp_name = re.sub(r'^\s*[,.]+', '', comp_name).strip()
 
@@ -1111,7 +1448,7 @@ def main():
     st.title("Your AI Recruiting Assistant")
     st.write("An intelligent AI tool that instantly reviews resumes, evaluates qualifications, and ranks candidates so you can focus on the best.")
     st.markdown("Here is a reference resume format to follow so the system can process it correctly")
-    with open("London-Resume-Template-Professional.pdf", "rb") as pdf_file:
+    with open("example_resume.pdf", "rb") as pdf_file:
      PDFbyte = pdf_file.read()
 
     st.download_button(
