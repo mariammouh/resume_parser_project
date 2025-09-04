@@ -270,11 +270,11 @@ def get_org(doc_block, positives=[], negatives=[]):
 
 def get_dates(txt_block):
     date_pat = re.compile(
-        r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*[-–—to\s]+(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|present|current)\b'
-        r'|\b\d{2}/\d{4}\s*[-–—to\s]+(?:\d{2}/\d{4}|present|current)\b'
-        r'|\b\d{4}\s*[-–—to\s]+(?:\d{4}|present|current)\b'
-        , re.IGNORECASE
-    )
+    r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*[-–—to\s]+(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|present|current)\b'
+    r'|\b\d{2}/\d{4}\s*[-–—to\s]+(?:\d{2}/\d{4}|present|current)\b'
+    r'|\b\d{4}\s*[-–—to\s]+(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|\d{4}|present|current)\b'
+    , re.IGNORECASE
+)
 
     dates_found = date_pat.search(txt_block)
     print(f" found dates -------------------{dates_found}")
@@ -693,11 +693,11 @@ def get_edu(txt):
    # print(" ------------------ lines edu -----------------")
     #print(lines)
     date_pat_edu = re.compile(
-        r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z].?\s+\d{4}\s[-–—to\s]+(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z].?\s+\d{4}|present|current)\b'
-        r'|\b\d{2}/\d{4}\s[-–—to\s]+(?:\d{2}/\d{4}|present|current)\b'
-        r'|\b\d{4}(?:\s*[-–—to\s]+(?:\d{4}|present|current))?'
-        , re.IGNORECASE
-    )
+    r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*[-–—to\s]+(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|present|current)\b'
+    r'|\b\d{2}/\d{4}\s*[-–—to\s]+(?:\d{2}/\d{4}|present|current)\b'
+    r'|\b\d{4}\s*[-–—to\s]+(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|\d{4}|present|current)\b'
+    , re.IGNORECASE
+)
     if (re.search(date_pat_edu, lines[0])):
         #print(" first line is a date -------------------------------")
         blocks_raw = []
