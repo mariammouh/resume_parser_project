@@ -166,7 +166,7 @@ def clean(text):
 
 def parse_date(date_str):
     date_str = date_str.lower().strip()
-    #print(date_str)
+    ##print(date_str)
     if "present" in date_str or "presen" in date_str or "current" in date_str:
         return datetime.now()
     fmts = [
@@ -227,38 +227,38 @@ def get_org(doc_block, positives=[], negatives=[]):
 
     for ent in doc_block.ents:
         if ent.label_ == "ORG":
-            #print(ent)
+            ##print(ent)
             org_txt = ent.text.strip()
             org_txt_lower = org_txt.lower()
-            #print(f"---------------- inst {org_txt}" )
+            ##print(f"---------------- inst {org_txt}" )
             if len(org_txt.split()) < 1 or len(org_txt) < 2:
                 continue
-            #print(f" {best_org} -------------------------- {org_txt}")
+            ##print(f" {best_org} -------------------------- {org_txt}")
 
             if positives and not any(kw.lower() in org_txt_lower for kw in positives):
                 continue
-            #print(f" {best_org} -------------------------- {org_txt}")
+            ##print(f" {best_org} -------------------------- {org_txt}")
             is_neg = False
             for word in FALSE_ORGS:
                 if re.search(r'\b' + re.escape(word.lower()) + r'\b', org_txt_lower):
-                    #print(f"{word}---------------uuu------{org_txt_lower} ")
+                    ##print(f"{word}---------------uuu------{org_txt_lower} ")
                     is_neg = True
                     break
             if is_neg:
                 continue
-            #print(f" {best_org} -------------------------- {org_txt}")
+            ##print(f" {best_org} -------------------------- {org_txt}")
             for word in negatives:
                  if re.search(r'\b' + re.escape(word.lower()) + r'\b', org_txt_lower):
                     is_neg = True
                     break
             if is_neg:
                 continue
-            #print(f" {best_org} befor the last con-------------------------- {org_txt}")
+            ##print(f" {best_org} befor the last con-------------------------- {org_txt}")
             if best_org is None or len(org_txt) > len(best_org):
                 best_org = org_txt
 
     if best_org:
-        best_org = re.sub(r'•\s*Surpassing \s*\.?\s*', '', best_org, flags=re.IGNORECASE).strip()
+        best_org = re.sub(r'•\s \s*\.?\s*', '', best_org, flags=re.IGNORECASE).strip()
         best_org = re.sub(r'[,.\s]+$', '', best_org).strip()
         best_org = re.sub(r'^\s*[,.\s]+', '', best_org).strip()
 
@@ -277,7 +277,7 @@ def get_dates(txt_block):
 )
 
     dates_found = date_pat.search(txt_block)
-    print(f" found dates -------------------{dates_found}")
+   # #print(f" found dates -------------------{dates_found}")
     dates_str = "N/A"
     start_display = "N/A"
     end_display = "N/A"
@@ -301,13 +301,13 @@ def get_dates(txt_block):
 
 
 def get_name(head_txt):
-    #print(head_txt)
+    ##print(head_txt)
     if not head_txt:
         return "N/A"
 
     lines = head_txt.split('\n')
     name_cand = "N/A"
-    #print(" /////////////// the name /////////")
+    ##print(" /////////////// the name /////////")
 
     for line in lines[:2]:
         line=re.sub(r',.*$','',line).strip()
@@ -394,8 +394,8 @@ def get_contact(head_txt):
 
 
 def get_skills(txt,skills_only):
-    #print(" --------------------- Skills ")
-    #print(txt)
+    ##print(" --------------------- Skills ")
+    ##print(txt)
     skills = set()
     doc = nlp(txt)
 
@@ -405,14 +405,14 @@ def get_skills(txt,skills_only):
     for m_id, start, end in matches:
         span = doc[start:end]
         skills.add(span.text.lower())
-    #print(" //////////////////////the found skills by matching ")
-    #print(skills)
+    ##print(" //////////////////////the found skills by matching ")
+    ##print(skills)
 
     phrase_pat = re.compile(
         r'\b(?:[a-z]+(?:(?:\s|-)[a-z]+){0,3})\b',
         re.IGNORECASE
     )
-    #print(" //////////////////////the found skills by regex ")
+    ##print(" //////////////////////the found skills by regex ")
 
     for m in phrase_pat.finditer(skills_only):
         phrase = m.group(0)
@@ -420,7 +420,7 @@ def get_skills(txt,skills_only):
         if 2 <= len(doc_phrase) <= 5 and any(t.pos_ in ["NOUN", "VERB", "ADJ"] for t in doc_phrase):
              if phrase.lower() not in SKILLS_LIST and phrase.lower() not in [o.lower() for o in FALSE_ORGS]:
                 skills.add(phrase.lower())
-    #print(skills)
+    ##print(skills)
     return sorted(list(skills))
 
 
@@ -509,8 +509,8 @@ def get_certs(txt):
     
 #     # --- This is your original block-splitting logic, UNCHANGED ---
 #     # --- START of UNCHANGED block ---
-#     print("------------------ Original education text -----------------")
-#     print(repr(txt))
+#     #print("------------------ Original education text -----------------")
+#     #print(repr(txt))
     
 #     date_pat_edu = re.compile(
 #         r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*[—–-]\s*(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|present|current)\b'
@@ -520,13 +520,13 @@ def get_certs(txt):
 #     )
     
 #     date_matches = list(date_pat_edu.finditer(txt))
-#     print(f"Found {len(date_matches)} date ranges:")
+#     #print(f"Found {len(date_matches)} date ranges:")
 #     for i, match in enumerate(date_matches):
-#         print(f"  {i+1}: '{match.group()}' at position {match.start()}-{match.end()}")
+#         #print(f"  {i+1}: '{match.group()}' at position {match.start()}-{match.end()}")
     
 #     blocks_raw = []
 #     if len(date_matches) >= 2:
-#         print("Splitting based on date ranges...")
+#         #print("Splitting based on date ranges...")
 #         for i, match in enumerate(date_matches):
 #             date_end = match.end()
 #             block_start = 0
@@ -558,10 +558,10 @@ def get_certs(txt):
 #             block_text = txt[block_start:block_end].strip()
 #             if block_text:
 #                 blocks_raw.append(block_text)
-#                 print(f"Education Block {i+1}: '{block_text}'")
+#                 #print(f"Education Block {i+1}: '{block_text}'")
     
 #     else:
-#         print("Using fallback splitting logic...")
+#         #print("Using fallback splitting logic...")
 #         curr_block = []
 #         for line in txt.split('\n'):
 #             clean_line = line.strip()
@@ -584,8 +584,8 @@ def get_certs(txt):
 
 #     # --- Process each block to extract education information ---
 #     for i, block_txt in enumerate(blocks_raw):
-#         print(f"\n=== Processing Education Block {i+1} ===")
-#         print(f"Block: '{block_txt}'")
+#         #print(f"\n=== Processing Education Block {i+1} ===")
+#         #print(f"Block: '{block_txt}'")
         
 #         curr_entry = {
 #             "Inst": "N/A", "Degree": "N/A", "Major": "N/A", "Year": "N/A",
@@ -597,7 +597,7 @@ def get_certs(txt):
 #         curr_entry['Year'] = dates_str
 #         curr_entry['Start'] = start_disp
 #         curr_entry['End'] = end_disp
-#         print(f"  Dates: {dates_str} ({start_disp} - {end_disp})")
+#         #print(f"  Dates: {dates_str} ({start_disp} - {end_disp})")
         
 #         doc_b = nlp(block_txt)
 #         inst_name = get_org(doc_b, positives=EDU_ORGS_POS, negatives=EDU_ORGS_NEG)
@@ -609,7 +609,7 @@ def get_certs(txt):
 #         #     inst_name = re.sub(r'Barlow High School.*', 'Barlow High School', flags=re.IGNORECASE).strip()
         
 #         curr_entry['Inst'] = inst_name
-#         print(f"  Institution: {inst_name}")
+#         #print(f"  Institution: {inst_name}")
         
 #         # --- START of SURGICAL FIX ---
 #         # The original degree-finding logic has been replaced with the position-based logic.
@@ -630,7 +630,7 @@ def get_certs(txt):
         
 #         curr_entry['Degree'] = degree_name
 #         # --- END of SURGICAL FIX ---
-#         print(f"  Degree: {degree_name}")
+#         #print(f"  Degree: {degree_name}")
         
 #         # This part of your function is UNCHANGED
 #         major_name = "N/A"
@@ -657,15 +657,15 @@ def get_certs(txt):
 #                 major_name = major_candidate
         
 #         curr_entry['Major'] = major_name
-#         print(f"  Major: {major_name}")
+#         #print(f"  Major: {major_name}")
         
 #         if (curr_entry['Inst'] != "N/A" or 
 #             curr_entry['Degree'] != "N/A" or 
 #             curr_entry['Year'] != "N/A"):
 #             edu_entries.append(curr_entry)
-#             print(f"  ✓ Added entry")
+#             #print(f"  ✓ Added entry")
 #         else:
-#             print(f"  ✗ Entry rejected - insufficient information")
+#             #print(f"  ✗ Entry rejected - insufficient information")
 
 #     # This part of your function is UNCHANGED
 #     final_edu = []
@@ -681,17 +681,17 @@ def get_certs(txt):
 #             final_edu.append(entry)
 #             seen_ids.add(identifier)
     
-#     print(f"\n--- Final Results: {len(final_edu)} education entries ---")
+#     #print(f"\n--- Final Results: {len(final_edu)} education entries ---")
 #     for i, entry in enumerate(final_edu):
-#         print(f"{i+1}. {entry}")
+#         #print(f"{i+1}. {entry}")
     
 #     return final_edu
 
 def get_edu(txt):
     edu_entries = []
     lines = txt.split("\n")
-   # print(" ------------------ lines edu -----------------")
-    #print(lines)
+   # #print(" ------------------ lines edu -----------------")
+    ##print(lines)
     date_pat_edu = re.compile(
     r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\s*[-–—to\s]+(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|present|current)\b'
     r'|\b\d{2}/\d{4}\s*[-–—to\s]+(?:\d{2}/\d{4}|present|current)\b'
@@ -699,7 +699,7 @@ def get_edu(txt):
     , re.IGNORECASE
 )
     if (re.search(date_pat_edu, lines[0])):
-        #print(" first line is a date -------------------------------")
+        ##print(" first line is a date -------------------------------")
         blocks_raw = []
         date_matches = list(date_pat_edu.finditer(txt))
         if date_matches:
@@ -787,15 +787,15 @@ def get_edu(txt):
         ]
         
         if degree_name != "N/A":
-            #print(f"------------------ {degree_name}")
+            ##print(f"------------------ {degree_name}")
             degree_in_major_pat = re.compile(re.escape(degree_name) + r'\s+(?:in|of)\s+([A-Za-z\s]+)', re.IGNORECASE)
             major_match_after_degree = degree_in_major_pat.search(block_txt)
             if major_match_after_degree:
                 major_candidate = major_match_after_degree.group(1).strip()
-               # print(f"-----------------found {major_candidate} ")
+               # #print(f"-----------------found {major_candidate} ")
                 if not any(kw.lower() in major_candidate.lower() for kw in DEGREES):
                     major_name = major_candidate.title()
-                   # print(f"---------------- {major_name}")
+                   # #print(f"---------------- {major_name}")
         if major_name == "N/A":
             for pat in major_pats:
                 major_match = re.search(pat, block_txt, re.IGNORECASE)
@@ -1026,7 +1026,7 @@ def get_exp(txt):
         search_start = 0
         if curr_job['Title'] != "N/A":
                 title_pos = block_txt.find(curr_job['Title'])
-                print(f" initial name --------------------------- {curr_job}")
+                ##print(f" initial name --------------------------- {curr_job}")
                 if title_pos != -1:
                     search_start = title_pos + len(curr_job['Title'])
         elif curr_job['Dates'] != "N/A":
@@ -1045,18 +1045,21 @@ def get_exp(txt):
             
         if comp_pat:
                 pot_comp_raw = comp_pat.group(1).strip()
-                print(f" campany _____________________ {pot_comp_raw}")
+               # #print(f" campany _____________________ {pot_comp_raw}")
                 pot_comp_raw = re.sub(r'[,.\s]+$', '', pot_comp_raw).strip()
                 pot_comp_raw = re.sub(r'^\s*(?:at|in|of)\s*', '', pot_comp_raw, flags=re.IGNORECASE).strip()
                 is_plaus = True
                 if len(pot_comp_raw.split()) < 1 or len(pot_comp_raw) < 2 or len(pot_comp_raw.split()) > 7:
+                    words=pot_comp_raw.split("\n")
+                    ##print( f"--------------- linesss ------------------- {words}")
+                    comp_name=words[0]
                     is_plaus = False
                 elif re.search(r'\d{4}', pot_comp_raw):
                     is_plaus = False
                 elif any(re.search(r'\b'+re.escape(word.lower())+r'\b', pot_comp_raw.lower()) for word in ( JOBS + ["city", "state", "inc", "ltd", "corp", "llc"])):
                     is_plaus = False
                 if is_plaus:
-                    print(f" name before entity ---------- {pot_comp_raw}")
+                    #print(f" name before entity ---------- {pot_comp_raw}")
                     doc_pot = nlp(pot_comp_raw)
                     org_ents = [ent.text for ent in doc_pot.ents if ent.label_ == "ORG"]
                     if pot_comp_raw.istitle() or pot_comp_raw.isupper():
@@ -1066,7 +1069,8 @@ def get_exp(txt):
                         
                         comp_name = org_ents[0]
                     else:
-                        words=pot_comp_raw.split()
+                        words=pot_comp_raw.split("\n")
+                        ##print( f" linesss ------------------- {words}")
                         comp_name=words[0]
                     
         
@@ -1075,7 +1079,7 @@ def get_exp(txt):
 
 
 
-        print(f" the name after test ---------- {comp_name}")
+        ##print(f" the name after test ---------- {comp_name}")
         if comp_name == "N/A":
             spacy_org_cands = []
             for ent in doc_b.ents:
@@ -1087,14 +1091,14 @@ def get_exp(txt):
                     for word in FALSE_ORGS + EXP_ORGS_NEG:
                         if re.search(r'\b' + re.escape(word.lower()) + r'\b', org_txt_cand_lower):
                             is_neg = True
-                            print(f" -------------------- heres the fork {word}")
+                            ##print(f" -------------------- heres the fork {word}")
                             break
                     
                     if not is_neg and any(re.search(r'\b' + re.escape(job_kw.lower()) + r'\b', org_txt_cand_lower) for job_kw in JOBS):
                         is_neg = True
 
                     if not is_neg and len(org_txt_cand.split()) >=1 and len(org_txt_cand) >= 2: 
-                        print(f" initial name {org_txt_cand}--------------------------- {spacy_org_cands}")
+                        ##print(f" initial name {org_txt_cand}--------------------------- {spacy_org_cands}")
                         spacy_org_cands.append((org_txt_cand, block_txt.find(org_txt_cand))) 
             
             if spacy_org_cands:
@@ -1103,7 +1107,7 @@ def get_exp(txt):
 
        
 #""""""""
-        print(f" found ------------------- {comp_name}")
+        ##print(f" found ------------------- {comp_name}")
         if comp_name == "N/A" or len(comp_name.split()) < 1:
             comp_from_org = get_org(
                 doc_b,
@@ -1215,14 +1219,14 @@ def extract_info(txt):
                   clean(sects.get("achieves", "")) + " " +
                   clean(sects.get("exp", ""))).lower()
     info["Skills"] = get_skills(skills_txt,(sects.get("skills", "")))
-    #print(" -------------------------------only skilss")
-    #print(sects.get("skills", ""))
-    #print(" -------------------------------only skilss")
+    ##print(" -------------------------------only skilss")
+    ##print(sects.get("skills", ""))
+    ##print(" -------------------------------only skilss")
 
     info["Languages"] = get_langs(sects.get("langs",txt))
     info["Certs"] = get_certs(sects.get("certs", ""))
 
-    info["Exp"], info["TotalExp"] = get_exp(clean(sects.get("exp", "")))
+    info["Exp"], info["TotalExp"] = get_exp(sects.get("exp", ""))
     info["Edu"] = get_edu(clean(sects.get("edu", "")))
     
     links_txt = sects.get("head", "") + " " + sects.get("links_sec", "") + " " + txt
